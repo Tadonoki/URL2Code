@@ -8,7 +8,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
   // Routes that require authentication
-  const protectedRoutes = ["/dashboard", "/generate", "/history", "/project", "/settings"];
+  const protectedRoutes = ["/generate", "/history", "/project", "/settings"];
   const isProtected = protectedRoutes.some((route) => pathname.startsWith(route));
 
   // Auth pages (login, register)

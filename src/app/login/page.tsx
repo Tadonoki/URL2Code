@@ -40,24 +40,21 @@ function LoginContent() {
  
     setLoading(true)
     try {
-      const res = await authClient.signIn.email({
+      const result = await authClient.signIn.email({
         email,
         password,
-        callbackURL: "/dashboard"
       });
  
-      if (res?.error) {
-        setError(res.error.message || "Failed to sign in. Please verify your credentials.");
+      console.log("LOGIN RESULT:", result);
+ 
+      if (result?.error) {
+        setError(result.error.message || "Failed to sign in. Please verify your credentials.");
       } else {
-        // Verification step: check if session is created
-        const sessionRes = await fetch("/api/auth/get-session");
-        const sessionData = await sessionRes.json().catch(() => null);
-        if (!sessionData) {
-          console.warn("Login success but session is null");
-        }
+        const session = await authClient.getSession();
+        console.log("SESSION AFTER LOGIN:", session);
+ 
         localStorage.setItem("isLoggedIn", "true")
-        router.replace("/dashboard")
-        router.refresh()
+        window.location.href = "/dashboard";
       }
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred during sign in.");

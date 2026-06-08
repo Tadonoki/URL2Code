@@ -2,7 +2,7 @@
  
 import React, { useState, useEffect, Suspense } from "react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useSearchParams, useRouter } from "next/navigation"
 import { Code2, ArrowRight, Mail, Lock } from "lucide-react"
 import { GlassCard } from "@/components/GlassCard"
 import { GradientButton } from "@/components/GradientButton"
@@ -11,6 +11,7 @@ import { authClient } from "@/lib/auth-client"
  
 function LoginContent() {
   const searchParams = useSearchParams()
+  const router = useRouter()
   const registered = searchParams.get("registered") === "true"
  
   const [email, setEmail] = useState("")
@@ -39,19 +40,27 @@ function LoginContent() {
  
     setLoading(true)
     try {
-      const { data, error: authError } = await authClient.signIn.email({
+      const res = await authClient.signIn.email({
         email,
         password,
+        callbackURL: "/dashboard"
       });
  
-      if (authError) {
-        setError(authError.message || "Failed to sign in. Please verify your credentials.");
+      if (res?.error) {
+        setError(res.error.message || "Failed to sign in. Please verify your credentials.");
       } else {
+        // Verification step: check if session is created
+        const sessionRes = await fetch("/api/auth/get-session");
+        const sessionData = await sessionRes.json().catch(() => null);
+        if (!sessionData) {
+          console.warn("Login success but session is null");
+        }
         localStorage.setItem("isLoggedIn", "true")
-        window.location.href = "/dashboard"
+        router.replace("/dashboard")
+        router.refresh()
       }
     } catch (err: any) {
-      setError("An unexpected error occurred during sign in.");
+      setError(err.message || "An unexpected error occurred during sign in.");
     } finally {
       setLoading(false)
     }

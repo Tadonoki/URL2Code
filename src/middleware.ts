@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const sessionToken = request.cookies.get("better-auth.session_token") || request.cookies.get("__secure-better-auth.session_token");
-
+  const hasSession = !!sessionToken?.value;
 
   const { pathname } = request.nextUrl;
   
@@ -14,11 +14,11 @@ export async function middleware(request: NextRequest) {
   // Auth pages (login, register)
   const isAuthPage = pathname === "/login" || pathname === "/register";
 
-  if (isProtected && !sessionToken) {
+  if (isProtected && !hasSession) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  if (isAuthPage && sessionToken) {
+  if (isAuthPage && hasSession) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
